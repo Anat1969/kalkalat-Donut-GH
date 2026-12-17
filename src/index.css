@@ -130,7 +130,7 @@ mark { background: linear-gradient(transparent 55%, var(--marker) 55%); color: i
 .dim-miss { position: absolute; top: 5px; bottom: 5px; background: var(--gap); transition: width 0.25s, inset-inline-start 0.25s; }
 .dim-mark { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-inline-start: -1px; background: var(--ink); }
 .dim-val { font-size: 13px; font-variant-numeric: tabular-nums; text-align: end; }
-.dim-gap { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--gap); font-weight: 500; direction: ltr; text-align: end; }
+.dim-gap { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--gap); font-weight: 500; direction: ltr; unicode-bidi: isolate; text-align: start; }
 
 /* ידית שקופה מעל המסילה */
 input[type="range"] {
