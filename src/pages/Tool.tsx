@@ -50,7 +50,9 @@ const Tool = () => {
       .slice(0, 5);
   }, [vs, scenario]);
 
-  const caveat = caveatFor(city.measured.length, allDimensions.length);
+  const top = now.shortfalls[0] && (!now.overshoots[0] || now.shortfalls[0].gap >= now.overshoots[0].gap) ? now.shortfalls[0] : now.overshoots[0];
+  const topNote = top ? (city.measured.some((m) => m.dim === top.id) ? " הכותרת נשענת על מדידה." : " הכותרת נשענת על הערכה.") : "";
+  const caveat = caveatFor(city.measured.length, allDimensions.length) + topNote;
 
   const setValue = (id: string, value: number) => setOverrides((o) => ({ ...o, [id]: value }));
 

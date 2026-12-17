@@ -46,6 +46,13 @@ export const indicators: Indicator[] = [
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const clamp = (x: number) => Math.max(0, Math.min(100, Math.round(x)));
 
+/**
+ * סולם זיהום האוויר. times: פי כמה מערך היעד.
+ * עד היעד הסולם יחסי, והיעד עצמו הוא התקרה (40). מעל היעד כל כפולה מוסיפה 20, כך שהסולם מתמלא בפי 4 מהיעד.
+ * למה לא יחסי עד הסוף: כלל יחסי ממלא את הסולם כבר בפי 2.5, ואז מדידה אחת מאפילה על ממדים שכנים שהם הערכות בסולם מתון יותר.
+ */
+export const airScale = (times: number) => (times <= 1 ? 40 * times : 40 + 20 * (times - 1));
+
 export interface Rule {
   dim: string;
   uses: string[];
@@ -64,7 +71,12 @@ export const rules: Rule[] = [
   { dim: "housing", uses: ["rent30"], text: "100 פחות האחוז", calc: ([a]) => 100 - a },
   { dim: "networks", uses: ["lonely", "internet"], text: "ממוצע של מי שאינם בודדים ושל משתמשי האינטרנט", calc: ([lonely, net]) => (100 - lonely + net) / 2 },
   { dim: "water", uses: ["coliform"], text: "100 פחות האחוז", calc: ([a]) => 100 - a },
-  { dim: "air", uses: ["pm25", "no2", "o3"], text: "ממוצע שלושת המזהמים כפול 0.4, כך שעמידה ביעד היא בדיוק התקרה (40)", calc: (xs) => mean(xs) * 0.4 },
+  {
+    dim: "air",
+    uses: ["pm25", "no2", "o3"],
+    text: "ממוצע שלושת המזהמים. עמידה ביעד היא התקרה (40), וכל כפולה נוספת של היעד מוסיפה 20 נקודות",
+    calc: (xs) => airScale(mean(xs) / 100),
+  },
 ];
 
 export interface Measured {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sources, workTypes, works } from "@/data/works";
 import { cities } from "@/data/cities";
-import { indicators, rules } from "@/data/measured";
+import { airScale, indicators, rules } from "@/data/measured";
 import { equalAllocation } from "@/data/budget";
 import { analyze, totalGap } from "@/lib/insight";
 import { applyBudget, bestAllocation, decodeAlloc, encodeAlloc, rebalance } from "@/lib/scenario";
@@ -11,11 +11,13 @@ const ashdod = cities.find((c) => c.id === "ashdod")!;
 describe("תובנה", () => {
   it("מזהה את הפער העמוק של אשדוד", () => {
     const r = analyze(ashdod.values, ashdod.nameHe);
-    expect(r.headline).toBe("אשדוד: זיהום אוויר פורץ את התקרה");
+    expect(r.headline).toBe("אשדוד: שוויון חברתי, החור העמוק בדונט");
+    expect(r.overshoots[0].id).toBe("air");
+    expect(r.totalGap).toBe(226);
     expect(r.shortfalls.length).toBe(7);
     expect(r.overshoots.length).toBe(8);
     expect(r.socialScore).toBe(65);
-    expect(r.ecoScore).toBe(54);
+    expect(r.ecoScore).toBe(51);
   });
 });
 
@@ -23,7 +25,7 @@ describe("נתונים מדודים", () => {
   it("אשדוד: עשרה ממדים מדודים, והמדידה גוברת על ההערכה", () => {
     expect(ashdod.measured.length).toBe(10);
     const byDim = Object.fromEntries(ashdod.measured.map((m) => [m.dim, m.value]));
-    expect(byDim).toEqual({ health: 72, education: 54, income: 59, peace: 53, political_voice: 64, gender_equality: 76, housing: 72, networks: 85, water: 100, air: 85 });
+    expect(byDim).toEqual({ health: 72, education: 54, income: 59, peace: 53, political_voice: 64, gender_equality: 76, housing: 72, networks: 85, water: 100, air: 62 });
     for (const m of ashdod.measured) expect(ashdod.values[m.dim]).toBe(m.value);
     expect(ashdod.values.energy).toBe(ashdod.estimates.energy);
   });
@@ -33,6 +35,12 @@ describe("נתונים מדודים", () => {
       expect(m.value).toBeGreaterThanOrEqual(0);
       expect(m.value).toBeLessThanOrEqual(100);
     }
+  });
+  it("סולם האוויר: היעד הוא התקרה, והסולם מתמלא בפי 4", () => {
+    expect(airScale(0.5)).toBe(20);
+    expect(airScale(1)).toBe(40);
+    expect(airScale(2)).toBe(60);
+    expect(airScale(4)).toBe(100);
   });
   it("עיר שחסר לה מדד נשארת בהערכה, ועיר בלי מדידות נשארת כולה הערכה", () => {
     const haifa = cities.find((c) => c.id === "haifa")!;
