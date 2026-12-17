@@ -15,6 +15,7 @@ const TopBar = ({ children }: { children?: ReactNode }) => (
         <NavLink to="/open">פתיחה</NavLink>
         <NavLink to="/tool">הלוח</NavLink>
         <NavLink to="/works">יצירות</NavLink>
+        <NavLink to="/sources">מקורות</NavLink>
       </nav>
     </div>
     <div className="topbar-side">

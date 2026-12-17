@@ -58,4 +58,8 @@ export function analyze(values: Values, cityName: string): Insight {
   return { socialScore, ecoScore, shortfalls, overshoots, totalGap: totalGap(values), headline, explain };
 }
 
-export const CAVEAT = 'הערכות מנורמלות מנתוני הלמ"ס ו-EPI, לא מדידה ישירה.';
+export const CAVEAT = 'בערים בישראל חלק מהממדים מדודים (הלמ"ס, 2024) והשאר הערכות. הסולם 0 עד 100 הוא פרשנות.';
+
+/** הערת הנתונים של עיר אחת: כמה מדוד וכמה הערכה */
+export const caveatFor = (measuredCount: number, total: number): string =>
+  measuredCount > 0 ? `${measuredCount} מתוך ${total} ממדים מדודים (הלמ"ס, 2024), השאר הערכות.` : "כל הממדים בעיר הזו הם הערכות, לא מדידה.";

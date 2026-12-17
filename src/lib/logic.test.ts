@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sources, workTypes, works } from "@/data/works";
 import { cities } from "@/data/cities";
+import { indicators, rules } from "@/data/measured";
 import { equalAllocation } from "@/data/budget";
 import { analyze, totalGap } from "@/lib/insight";
 import { applyBudget, bestAllocation, decodeAlloc, encodeAlloc, rebalance } from "@/lib/scenario";
@@ -8,13 +9,38 @@ import { applyBudget, bestAllocation, decodeAlloc, encodeAlloc, rebalance } from
 const ashdod = cities.find((c) => c.id === "ashdod")!;
 
 describe("תובנה", () => {
-  it("מזהה את החור העמוק של אשדוד", () => {
+  it("מזהה את הפער העמוק של אשדוד", () => {
     const r = analyze(ashdod.values, ashdod.nameHe);
-    expect(r.headline).toBe("אשדוד: שוויון חברתי, החור העמוק בדונט");
-    expect(r.shortfalls.length).toBe(10);
+    expect(r.headline).toBe("אשדוד: זיהום אוויר פורץ את התקרה");
+    expect(r.shortfalls.length).toBe(7);
     expect(r.overshoots.length).toBe(8);
-    expect(r.socialScore).toBe(56);
-    expect(r.ecoScore).toBe(51);
+    expect(r.socialScore).toBe(65);
+    expect(r.ecoScore).toBe(54);
+  });
+});
+
+describe("נתונים מדודים", () => {
+  it("אשדוד: עשרה ממדים מדודים, והמדידה גוברת על ההערכה", () => {
+    expect(ashdod.measured.length).toBe(10);
+    const byDim = Object.fromEntries(ashdod.measured.map((m) => [m.dim, m.value]));
+    expect(byDim).toEqual({ health: 72, education: 54, income: 59, peace: 53, political_voice: 64, gender_equality: 76, housing: 72, networks: 85, water: 100, air: 85 });
+    for (const m of ashdod.measured) expect(ashdod.values[m.dim]).toBe(m.value);
+    expect(ashdod.values.energy).toBe(ashdod.estimates.energy);
+  });
+  it("כל כלל נשען על מדד קיים, וכל ערך בין 0 ל-100", () => {
+    for (const r of rules) for (const u of r.uses) expect(indicators.some((i) => i.id === u), u).toBe(true);
+    for (const c of cities) for (const m of c.measured) {
+      expect(m.value).toBeGreaterThanOrEqual(0);
+      expect(m.value).toBeLessThanOrEqual(100);
+    }
+  });
+  it("עיר שחסר לה מדד נשארת בהערכה, ועיר בלי מדידות נשארת כולה הערכה", () => {
+    const haifa = cities.find((c) => c.id === "haifa")!;
+    expect(haifa.measured.some((m) => m.dim === "gender_equality")).toBe(false);
+    expect(haifa.values.gender_equality).toBe(haifa.estimates.gender_equality);
+    const ams = cities.find((c) => c.id === "amsterdam")!;
+    expect(ams.measured.length).toBe(0);
+    expect(ams.values).toEqual(ams.estimates);
   });
 });
 

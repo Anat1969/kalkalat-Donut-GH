@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Budget from "@/components/Budget";
 import DimList from "@/components/DimList";
 import Donut from "@/components/Donut";
@@ -7,7 +7,7 @@ import TopBar from "@/components/TopBar";
 import { equalAllocation } from "@/data/budget";
 import { cities, cityById, type Values } from "@/data/cities";
 import { allDimensions, ecologicalDimensions, socialDimensions } from "@/data/dimensions";
-import { CAVEAT, analyze } from "@/lib/insight";
+import { analyze, caveatFor } from "@/lib/insight";
 import { applyBudget, bestAllocation, decodeAlloc, encodeAlloc, isEqual, rebalance } from "@/lib/scenario";
 
 const Tool = () => {
@@ -50,6 +50,8 @@ const Tool = () => {
       .slice(0, 5);
   }, [vs, scenario]);
 
+  const caveat = caveatFor(city.measured.length, allDimensions.length);
+
   const setValue = (id: string, value: number) => setOverrides((o) => ({ ...o, [id]: value }));
 
   return (
@@ -59,7 +61,7 @@ const Tool = () => {
       <div className="print-head">
         <h1>{city.nameHe}: דוח כלכלת הדונט</h1>
         <p>
-          {new Date().toLocaleDateString("he-IL")} · לפי Kate Raworth, Doughnut Economics (2017) · {CAVEAT}
+          {new Date().toLocaleDateString("he-IL")} · לפי Kate Raworth, Doughnut Economics (2017) · {caveat}
         </p>
       </div>
 
@@ -78,7 +80,7 @@ const Tool = () => {
           <p>
             {now.explain}{" "}
             <span className="muted">
-              <span className="level level-read">פרשנות</span> {CAVEAT}
+              <span className="level level-read">פרשנות</span> {caveat}
               {(budgetActive || edited) && " המסך מציג תרחיש, לא את נתוני העיר."}
             </span>
           </p>
@@ -114,6 +116,7 @@ const Tool = () => {
           rule="צורך מולא מ-70 ומעלה. מתחת: חור בדונט."
           dimensions={socialDimensions}
           values={scenario}
+          measured={city.measured}
           hovered={hovered}
           onHover={setHovered}
           onChange={setValue}
@@ -129,6 +132,12 @@ const Tool = () => {
             </li>
             <li>
               <i className="sw sw-gap" /> אדום: חוסר פנימה, חריגה החוצה. האורך הוא גודל הפער
+            </li>
+            <li>
+              <i className="src-dot is-measured" /> מדוד <i className="src-dot" /> הערכה ·{" "}
+              <Link to={`/sources?city=${city.id}`} className="legend-link no-print">
+                המקור לכל ממד
+              </Link>
             </li>
             {ghostLabel && (
               <li>
@@ -163,6 +172,7 @@ const Tool = () => {
           rule="לחץ בטוח עד 40. מעל: חריגה מהתקרה."
           dimensions={ecologicalDimensions}
           values={scenario}
+          measured={city.measured}
           hovered={hovered}
           onHover={setHovered}
           onChange={setValue}

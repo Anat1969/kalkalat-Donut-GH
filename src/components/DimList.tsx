@@ -1,5 +1,6 @@
 import { CEIL, FLOOR, type Dimension } from "@/data/dimensions";
 import type { Values } from "@/data/cities";
+import { formatRaw, type Measured } from "@/data/measured";
 import { overshootOf, shortfallOf } from "@/lib/insight";
 
 interface Props {
@@ -7,13 +8,15 @@ interface Props {
   rule: string;
   dimensions: Dimension[];
   values: Values;
+  /** הממדים המדודים של העיר. ממד שלא כאן הוא הערכה */
+  measured: Measured[];
   hovered: string | null;
   onHover: (id: string | null) => void;
   onChange: (id: string, value: number) => void;
 }
 
 /** טור ממדים: כל שורה היא גם מד וגם ידית. הסימן על המסילה הוא הרצפה או התקרה. */
-const DimList = ({ title, rule, dimensions, values, hovered, onHover, onChange }: Props) => {
+const DimList = ({ title, rule, dimensions, values, measured, hovered, onHover, onChange }: Props) => {
   const social = dimensions[0]?.ring === "social";
   const mark = social ? FLOOR : CEIL;
   return (
@@ -26,15 +29,22 @@ const DimList = ({ title, rule, dimensions, values, hovered, onHover, onChange }
         {dimensions.map((d) => {
           const v = values[d.id] ?? 0;
           const gap = social ? shortfallOf(v) : overshootOf(v);
+          const m = measured.find((x) => x.dim === d.id);
+          const tip = m
+            ? `${d.about}\nמדוד, הלמ"ס: ${m.parts.map((p) => `${p.indicator.name} (${p.indicator.year}): ${formatRaw(p)}`).join("; ")}\nהמרה לסולם: ${m.rule}`
+            : `${d.about}\nהערכה, אין מדידה ברמת עיר`;
           return (
             <li
               key={d.id}
               className={`dim${gap > 0 ? " is-problem" : ""}${hovered === d.id ? " is-active" : ""}`}
               onMouseEnter={() => onHover(d.id)}
               onMouseLeave={() => onHover(null)}
-              title={d.about}
+              title={tip}
             >
-              <span className="dim-name">{d.nameHe}</span>
+              <span className="dim-name">
+                <i className={`src-dot${m ? " is-measured" : ""}`} aria-label={m ? "מדוד" : "הערכה"} />
+                {d.nameHe}
+              </span>
               <span className="dim-track">
                 <span className="dim-fill" style={{ width: `${social ? v : Math.min(v, mark)}%` }} />
                 {gap > 0 && <span className="dim-miss" style={{ insetInlineStart: `${social ? v : mark}%`, width: `${gap}%` }} />}

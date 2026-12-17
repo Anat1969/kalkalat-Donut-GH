@@ -1,4 +1,5 @@
 import { cities, cityById } from "@/data/cities";
+import { CBS, indicators } from "@/data/measured";
 import { ecologicalDimensions, socialDimensions } from "@/data/dimensions";
 import { analyze, overshootOf, shortfallOf } from "@/lib/insight";
 import { bestAllocation } from "@/lib/scenario";
@@ -27,7 +28,8 @@ export const sources: Record<string, Source> = {
   book: { id: "book", title: "Raworth, Doughnut Economics: Seven Ways to Think Like a 21st-Century Economist (2017)" },
   amsterdam: { id: "amsterdam", title: "Amsterdam City Doughnut, Doughnut Economics Action Lab (2020)", url: "https://doughnuteconomics.org/stories/1" },
   circle: { id: "circle", title: "The Amsterdam City Doughnut: A Tool for Transformative Action, Circle Economy (8.4.2020)", url: "https://circle-economy.com/insights/the-amsterdam-city-doughnut-a-tool-for-transformative-action" },
-  app: { id: "app", title: "נתוני האפליקציה: הערכות מנורמלות לחמש ערים, לא מדידה ישירה" },
+  app: { id: "app", title: "נתוני האפליקציה: מדידות הלמ\"ס בחלק מהממדים של ערי ישראל, והערכות בשאר. הפירוט בדף המקורות" },
+  cbs: { id: "cbs", title: `${CBS.title}. ${CBS.detail}`, url: CBS.url },
 };
 
 export interface Block {
@@ -67,6 +69,7 @@ const sorted = [...rows].sort((a, b) => a.gap - b.gap);
 const closest = sorted[0];
 const farthest = sorted[sorted.length - 1];
 const v = (city: string, dim: string) => cityById(city)!.values[dim];
+const raw = (indicator: string, city: string) => indicators.find((i) => i.id === indicator)!.by[city] as number;
 const gapOf = (ring: string, x: number) => (ring === "social" ? shortfallOf(x) : overshootOf(x));
 const sharedSocial = socialDimensions.filter((d) => cities.every((c) => gapOf(d.ring, c.values[d.id]) > 0));
 const sharedEco = ecologicalDimensions.filter((d) => cities.every((c) => gapOf(d.ring, c.values[d.id]) > 0));
@@ -133,17 +136,18 @@ export const works: Work[] = [
       { h: "הרגע" },
       { t: "פותחים את דף הפתיחה. חמישה עיגולים באותו גודל, ובמרכז כל אחד מספר: כמה נקודות העיר מחוץ לדונט." },
       { h: "הסדר" },
-      { level: "read", src: "app", t: `${closest.c.nameHe} ראשונה עם ${closest.gap} נקודות. ${farthest.c.nameHe} אחרונה עם ${farthest.gap}. בין ארבע הערים הישראליות המרחק קטן: ${bs.gap}, ${ta.gap}, ${by("haifa").gap}, ${ash.gap}.` },
+      { level: "read", src: "app", t: `${closest.c.nameHe} ראשונה עם ${closest.gap} נקודות. ${farthest.c.nameHe} אחרונה עם ${farthest.gap}. ארבע הערים הישראליות: ${bs.gap}, ${ash.gap}, ${ta.gap}, ${by("haifa").gap}.` },
       { h: "הפרט המפתיע" },
-      { level: "read", src: "app", t: `בדיור, באר שבע עומדת ברצפה עם ${v("beer-sheva", "housing")}, ותל אביב עם ${v("tel-aviv", "housing")} בלבד. זה החור העמוק ביותר בכל חמש הערים.` },
-      { level: "read", src: "app", t: `ועדיין הפער הכולל של תל אביב (${ta.gap}) גדול משל באר שבע (${bs.gap}). מה שתל אביב מרוויחה בהכנסה ובחינוך היא מפסידה בדיור ובתקרה האקולוגית.` },
+      { level: "fact", src: "cbs", t: `לפי הלמ"ס, ב-2024 החשיפה לחלקיקים PM2.5 באשדוד הייתה ${raw("pm25", "ashdod")} כשערך היעד הוא 100, ובתל אביב ${raw("pm25", "tel-aviv")}.` },
+      { level: "read", src: "app", t: `על הלוח זה נראה כך: זיהום אוויר ${v("tel-aviv", "air")} בתל אביב, ${v("ashdod", "air")} באשדוד ו-${v("beer-sheva", "air")} בבאר שבע, כשהתקרה היא 40. בשלוש הערים זה האדום הארוך ביותר, והוא נמדד ולא הוערך.` },
+      { level: "read", src: "app", t: `ועדיין הפער הכולל של תל אביב (${ta.gap}) גדול משל באר שבע (${bs.gap}). ממוצע הרצפה החברתית של תל אביב גבוה יותר (${ta.r.socialScore} מול ${bs.r.socialScore}), והיא מפסידה את היתרון בתקרה האקולוגית.` },
       { h: "ההקשר" },
-      { level: "read", t: "המספרים הם הערכות מנורמלות ולא מדידה. הם טובים להשוואה בין ערים, ופחות טובים כציון מוחלט." },
+      { level: "read", t: "בערי ישראל חלק מהממדים מדודים והשאר הערכות, ובאמסטרדם הכול הערכה. המספרים טובים להשוואה בין ערים, ופחות טובים כציון מוחלט." },
       { mark: true, t: "אין עיר ישראלית שקרובה לדונט." },
       { h: "שאלה פתוחה" },
-      { t: "אם כולן רחוקות באותה מידה, האם תקציב עירוני בכלל יכול לסגור את המרחק?" },
+      { t: "אם כולן רחוקות, האם תקציב עירוני בכלל יכול לסגור את המרחק?" },
     ],
-    sources: ["app"],
+    sources: ["app", "cbs"],
     derivedFrom: "story-amsterdam",
   },
   {
@@ -185,7 +189,7 @@ export const works: Work[] = [
       { level: "read", src: "app", t: `${sharedSocial.length + sharedEco.length} ממדים משותפים. ברצפה החברתית: ${names(sharedSocial)}. בתקרה האקולוגית: ${names(sharedEco)}.` },
       { level: "read", src: "app", t: `גם ${closest.c.nameHe}, הקרובה ביותר לדונט, נמצאת מחוץ לו בכל אלה.` },
       { h: "ביקורת" },
-      { level: "read", t: "חמש ערים הן מדגם קטן, וארבע מהן באותה מדינה. ייתכן שחלק מהמשותף הוא ישראלי ולא עירוני. הערכים מנורמלים, כך שגם שיטת הנרמול עצמה יכולה לייצר דמיון." },
+      { level: "read", t: "חמש ערים הן מדגם קטן, וארבע מהן באותה מדינה. ייתכן שחלק מהמשותף הוא ישראלי ולא עירוני. חלק מהערכים הם הערכות, וארבעה מחמשת הפערים המשותפים נשענים רק עליהן." },
       { h: "הסתירה" },
       { level: "guess", t: "שינוי אקלים ועומס חנקן נקבעים ברובם מחוץ לגבול העירוני, ולכן סביר שיופיעו בכל עיר. שוויון חברתי ואנרגיה לא מתיישבים עם ההסבר הזה באותה קלות. בדיקה: להשוות לעיר נוספת מחוץ לישראל ולהולנד." },
       { h: "המסקנה" },
@@ -210,9 +214,9 @@ export const works: Work[] = [
       { h: "הראיות" },
       { level: "read", src: "app", t: `תל אביב: הכנסה ${v("tel-aviv", "income")}, פער ${ta.gap}. באר שבע: הכנסה ${v("beer-sheva", "income")}, פער ${bs.gap}. אמסטרדם: הכנסה ${v("amsterdam", "income")}, פער ${ams.gap}.` },
       { h: "השוואה" },
-      { level: "read", t: `תל אביב ואמסטרדם כמעט שוות בהכנסה, והפער ביניהן הוא ${ta.gap - ams.gap} נקודות. באר שבע, עם הכנסה נמוכה בהרבה, קרובה לדונט יותר מתל אביב.` },
+      { level: "read", t: `שלוש הערים כמעט שוות בממד ההכנסה, והפערים הכוללים שלהן רחוקים זה מזה: בין תל אביב לאמסטרדם ${ta.gap - ams.gap} נקודות.` },
       { h: "ביקורת" },
-      { level: "read", t: "חמש נקודות אינן מתאם. ההכנסה כאן היא ממד מנורמל, לא שכר. ותל אביב משלמת על ההכנסה בתקרה האקולוגית, מה שמרמז על קשר הפוך, אבל לא מוכיח אותו." },
+      { level: "read", t: "חמש נקודות אינן מתאם. בערי ישראל ממד ההכנסה הוא שיעור המרוצים ממצבם הכלכלי, לא שכר, ובאמסטרדם הוא הערכה. לכן ההשוואה חלשה מכפי שהיא נראית." },
       { h: "המסקנה" },
       { mark: true, t: "בחמש הערים, הכנסה לא מנבאת קרבה לדונט." },
       { h: "מה עוד לא ידוע" },
@@ -231,7 +235,8 @@ export const works: Work[] = [
       { h: "ההנחה" },
       { t: "כשמסכמים עיר במספר אחד, מניחים שהמספר מתאר את מי שגר בה." },
       { h: "הערעור" },
-      { level: "read", src: "app", t: `ממוצע הרצפה החברתית של תל אביב הוא ${ta.r.socialScore}, הגבוה בין הערים הישראליות. ובאותה עיר נמצא החור העמוק ביותר: דיור, ${v("tel-aviv", "housing")}.` },
+      { level: "read", src: "app", t: `ממוצע הרצפה החברתית של תל אביב הוא ${ta.r.socialScore}, הגבוה בין הערים הישראליות. ובאותה עיר דיור עומד על ${v("tel-aviv", "housing")}.` },
+      { level: "fact", src: "cbs", t: `לפי הלמ"ס, ${raw("rent30", "tel-aviv")}% ממשקי הבית בתל אביב הוציאו ב-2022 על דיור 30% ויותר מההכנסה נטו. הממוצע הארצי: 34.6%.` },
       { level: "read", t: "ממוצע גבוה וחור עמוק חיים יחד בלי סתירה. הממוצע שייך לעיר. החור שייך לאנשים מסוימים בתוכה." },
       { h: "חיבור מתחום אחר" },
       { level: "read", t: "אדריכל לא מתכנן בניין לפי העומס הממוצע על הרצפה. הוא מתכנן לפי הנקודה החלשה, כי שם הבניין נשבר. הדונט מציע את אותו היגיון לעיר: לא ממוצע, אלא החור העמוק." },
@@ -241,7 +246,7 @@ export const works: Work[] = [
       { h: "השאלה שנשארת" },
       { t: "אם נדע מי גר בתוך החור, האם עדיין נקרא לו פער, או שנקרא לו בשם?" },
     ],
-    sources: ["app"],
+    sources: ["app", "cbs"],
     derivedFrom: "paper-income",
   },
   {
@@ -292,9 +297,9 @@ export const works: Work[] = [
     title: "שלושה הייקו לשלוש ערים",
     lead: "כל שיר נשען על מספר אחד מהלוח.",
     blocks: [
-      { level: "dream", verse: ["תל אביב", "אור בכל חלון", "ואין חלון אחד פנוי", "שמונה עשרה"] },
+      { level: "dream", verse: ["תל אביב", "אור בכל חלון", "ואין חלון אחד פנוי", "ארבעים ותשע"] },
       { level: "read", src: "app", t: `המספר: דיור בתל אביב, ${v("tel-aviv", "housing")}.` },
-      { level: "dream", verse: ["באר שבע", "בית יש לכולם", "הדרך אל הקול ארוכה", "רוח במדבר"] },
+      { level: "dream", verse: ["באר שבע", "הבית כמעט בהישג יד", "הדרך אל הקול ארוכה", "רוח במדבר"] },
       { level: "read", src: "app", t: `המספרים: דיור ${v("beer-sheva", "housing")}, קול פוליטי ${v("beer-sheva", "political_voice")}.` },
       { level: "dream", verse: ["אשדוד", "הים נותן הכול", "ולוקח קצת מהאוויר", "שתי טבעות, עיר אחת"] },
       { level: "read", src: "app", t: `המספרים: מים ${v("ashdod", "water")}, זיהום אוויר ${v("ashdod", "air")}.` },

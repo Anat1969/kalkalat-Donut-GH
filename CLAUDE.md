@@ -9,7 +9,8 @@
 The top bar holds only the app name (links home), content navigation, and ONE logo button "אד' ענת שטיבלמן A&I" (`<ai-menu>` from https://appofapp-gh.vercel.app/ai-menu.js). Every editing and development action (העתקת קישור, שיחת הפיתוח, פרויקט המחקר, התקנת האפליקציה, edit mode, add, delete) lives only inside it, never as loose buttons. Standard: https://github.com/Anat1969/AppOfApp-GH/blob/main/docs/ai-menu-standard.md
 
 ## מבנה
-- `src/data/`: ממדים, ערים ומקדמי תקציב. הנתונים הם הערכות, והרמה מסומנת בקוד ובמסך.
+- `src/data/`: ממדים, ערים ומקדמי תקציב. `measured.ts` מחזיק את מדידות הלמ"ס ואת כללי ההמרה. מדידה גוברת על הערכה, וממד בלי מדידה ברמת עיר נשאר הערכה ומסומן כך במסך.
+- כלל: לא מוסיפים מדידה בלי מקור, שנה וכלל המרה כתוב. מספר שנמדד הוא עובדה, והמרה לסולם היא פרשנות.
 - `src/lib/insight.ts`: הכותרת המחושבת והפער הכולל ("נקודות מחוץ לדונט").
 - `src/lib/scenario.ts`: תרחיש התקציב, איזון ל-100, ההקצאה הממונפת וקידוד לכתובת.
 - `src/components/Donut.tsx`: הדונט היחיד באפליקציה, גם בגרסה קטנה. גיאומטריה אחת, קנה מידה אחד.
@@ -26,3 +27,4 @@ The top bar holds only the app name (links home), content navigation, and ONE lo
 
 ## היסטוריה
 הגרסה הראשונה נפרסה ל-Vercel ישירות, בלי ריפו. 17.12.2026: נבנתה מחדש בריפו לפי הפריסה החיה (נתונים, טקסטים ולוגיקה), בלי Tailwind ובלי ספריות שלא היו בשימוש.
+- נתונים מדודים: בערי ישראל מדידות הלמ"ס 2024 מחליפות הערכות בעשרה ממדים (בחיפה תשעה), ונוסף דף מקורות.
