@@ -1,6 +1,8 @@
 import { CEIL, FLOOR, type Dimension } from "@/data/dimensions";
 import type { Values } from "@/data/cities";
 import { formatRaw, type Measured } from "@/data/measured";
+import Icon from "@/components/Icon";
+import { topicOf } from "@/data/topics";
 import { overshootOf, shortfallOf } from "@/lib/insight";
 
 interface Props {
@@ -42,6 +44,9 @@ const DimList = ({ title, rule, dimensions, values, measured, hovered, onHover, 
               title={tip}
             >
               <span className="dim-name">
+                <span className="dim-icon" style={{ color: topicOf(d.id).color }} title={topicOf(d.id).nameHe}>
+                  <Icon name={d.id} size={15} />
+                </span>
                 <i className={`src-dot${m ? " is-measured" : ""}`} aria-label={m ? "מדוד" : "הערכה"} />
                 {d.nameHe}
               </span>

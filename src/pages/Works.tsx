@@ -2,9 +2,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import { levelNames, sources, workById, workTypes, works, type Block, type Level } from "@/data/works";
 
-const LevelTag = ({ level }: { level: Level }) => <span className={`level level-${level}`}>{levelNames[level]}</span>;
+export const LevelTag = ({ level }: { level: Level }) => <span className={`level level-${level}`}>{levelNames[level]}</span>;
 
-const BlockView = ({ b, srcIndex }: { b: Block; srcIndex: (id: string) => number }) => {
+export const BlockView = ({ b, srcIndex }: { b: Block; srcIndex: (id: string) => number }) => {
   if (b.h) return <h3>{b.h}</h3>;
   if (b.verse)
     return (
@@ -108,6 +108,9 @@ const Works = () => {
               ))}
               <Link to="/tool?city=ashdod" className="btn btn-strong">
                 לבדוק בלוח
+              </Link>
+              <Link to="/insights" className="btn">
+                למסקנות
               </Link>
             </div>
             <ol className="work-sources">

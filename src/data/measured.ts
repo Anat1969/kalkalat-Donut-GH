@@ -171,3 +171,15 @@ export const notFound: Record<string, string> = {
 };
 
 export const formatRaw = (p: { indicator: Indicator; raw: number }) => `${p.raw}${p.indicator.unit === "%" ? "%" : ""}`;
+
+/**
+ * פליטות גזי חממה באשדוד, 2019, טון שווה ערך פחמן דו-חמצני לפי מגזר.
+ * מקור: מסמך הערכת המצב של העירייה, סעיף 1.3, עמוד 24. המספרים הם עובדה, והאחוזים מחושבים מהם.
+ */
+export const ashdodGhg: { name: string; tons: number }[] = [
+  { name: "חשמל ואנרגיה", tons: 2096104 },
+  { name: "מפעלי תעשייה", tons: 809313 },
+  { name: "פסולת", tons: 302565 },
+  { name: "תחבורה", tons: 225989 },
+  { name: "מים", tons: 18747 },
+];

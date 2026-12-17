@@ -106,3 +106,32 @@ describe("יצירות", () => {
     expect(JSON.stringify(works)).not.toMatch(/undefined|NaN/);
   });
 });
+
+import { conclusionsFor, theory } from "@/data/conclusions";
+import { filmScript } from "@/data/film";
+import { ashdodGhg } from "@/data/measured";
+import { icons, topicOf } from "@/data/topics";
+import { allDimensions as allDims } from "@/data/dimensions";
+
+describe("שפה חזותית ומסקנות", () => {
+  it("לכל ממד יש אייקון ונושא", () => {
+    for (const d of allDims) {
+      expect(icons[d.id], d.id).toBeTruthy();
+      expect(topicOf(d.id).dims).toContain(d.id);
+    }
+  });
+  it("ארבעה סעיפי מסקנות, ולכל משפט רמת ידע", () => {
+    const s = conclusionsFor("ashdod");
+    expect(s.map((x) => x.id)).toEqual(["pros", "cons", "efficiency", "actions"]);
+    for (const sec of s) for (const i of [...sec.concept, ...sec.city]) expect(["fact", "read", "guess", "dream"]).toContain(i.level);
+    expect(theory.length).toBe(4);
+  });
+  it("פירוט הפליטות מסתכם לסך שבמסמך העירייה", () => {
+    expect(ashdodGhg.reduce((a, g) => a + g.tons, 0)).toBe(3452718);
+  });
+  it("תסריט הסרטון: שמונה סצנות עם המספרים מהנתונים", () => {
+    const f = filmScript();
+    expect(f.length).toBe(8);
+    expect(f[4].say).toContain("190");
+  });
+});

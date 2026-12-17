@@ -29,6 +29,7 @@ export const sources: Record<string, Source> = {
   amsterdam: { id: "amsterdam", title: "Amsterdam City Doughnut, Doughnut Economics Action Lab (2020)", url: "https://doughnuteconomics.org/stories/1" },
   circle: { id: "circle", title: "The Amsterdam City Doughnut: A Tool for Transformative Action, Circle Economy (8.4.2020)", url: "https://circle-economy.com/insights/the-amsterdam-city-doughnut-a-tool-for-transformative-action" },
   app: { id: "app", title: "נתוני האפליקציה: מדידות הלמ\"ס בחלק מהממדים של ערי ישראל, והערכות בשאר. הפירוט בדף המקורות" },
+  "ashdod-climate": { id: "ashdod-climate", title: "עיריית אשדוד, המאיץ להיערכות לשינויי האקלים: מסמך הערכת המצב (דצמבר 2021), סעיף 1.3, עמ' 24", url: "https://www.gov.il/files/Sviva/authorities/ashdod.pdf" },
   cbs: { id: "cbs", title: `${CBS.title}. ${CBS.detail}`, url: CBS.url },
 };
 

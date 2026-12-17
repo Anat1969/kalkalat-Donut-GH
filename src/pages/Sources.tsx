@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import NextStep from "@/components/NextStep";
 import TopBar from "@/components/TopBar";
 import { cities, cityById } from "@/data/cities";
 import { formatRaw, notFound, sourceById } from "@/data/measured";
@@ -121,6 +122,7 @@ const Sources = () => {
         <Link to={`/tool?city=${city.id}`} className="btn btn-strong">
           לפתוח את הלוח על {city.nameHe}
         </Link>
+        <NextStep to="/insights" label="מסקנות: יתרונות, חסרונות, התייעלות ופעולה" />
       </main>
     </div>
   );
