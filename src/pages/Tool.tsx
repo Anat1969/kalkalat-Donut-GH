@@ -78,7 +78,7 @@ const Tool = () => {
           <p>
             {now.explain}{" "}
             <span className="muted">
-              <span className="level">פרשנות</span> {CAVEAT}
+              <span className="level level-read">פרשנות</span> {CAVEAT}
               {(budgetActive || edited) && " המסך מציג תרחיש, לא את נתוני העיר."}
             </span>
           </p>

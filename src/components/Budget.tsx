@@ -31,7 +31,7 @@ const Budget = ({ alloc, base, scenario, baseGap, scenarioGap, active, onMove, o
           100 שקלים של תקציב: <b>לאן?</b>
         </h2>
         <p>
-          <span className="level">השערה</span> כיוון השפעה, לא תחזית. חלוקה שווה היא העיר של היום.
+          <span className="level level-guess">השערה</span> כיוון השפעה, לא תחזית. חלוקה שווה היא העיר של היום.
         </p>
       </div>
 

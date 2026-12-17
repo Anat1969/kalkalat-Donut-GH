@@ -11,12 +11,13 @@ const pages = [
   { name: "כריכה", role: "רגש", text: "חמש ערים כחמש טבעות נושמות. נקודה אדומה היא צורך שלא מולא.", to: "/" },
   { name: "פתיחה", role: "רוח", text: "למה דונט, איך קוראים אותו, ומה כל דף עושה.", to: "/open" },
   { name: "הלוח", role: "שכל", text: "21 ממדים, תרחיש תקציב והשוואה בין ערים. כל מצב נשמר בכתובת.", to: "/tool" },
+  { name: "יצירות", role: "יצר", text: "כתבה, מאמר, מסה ויצירה. שלוש מכל סוג, וכולן נשענות על הלוח.", to: "/works" },
 ];
 
 const levels = [
-  { name: "עובדה", text: "מודל הדונט: Kate Raworth, Doughnut Economics, 2017. דיוקן הדונט של אמסטרדם: DEAL, 2020." },
-  { name: "פרשנות", text: `ערכי הערים. ${CAVEAT}` },
-  { name: "השערה", text: "תרחיש התקציב: מקדמי כיוון, לא אומדן אמפירי. הוא שואל שאלה, ולא חוזה תוצאה." },
+  { name: "עובדה", cls: "fact", text: "מודל הדונט: Kate Raworth, Doughnut Economics, 2017. דיוקן הדונט של אמסטרדם: DEAL, 2020." },
+  { name: "פרשנות", cls: "read", text: `ערכי הערים. ${CAVEAT}` },
+  { name: "השערה", cls: "guess", text: "תרחיש התקציב: מקדמי כיוון, לא אומדן אמפירי. הוא שואל שאלה, ולא חוזה תוצאה." },
 ];
 
 const Open = () => {
@@ -82,7 +83,7 @@ const Open = () => {
           <ul className="levels">
             {levels.map((l) => (
               <li key={l.name}>
-                <span className="level">{l.name}</span> {l.text}
+                <span className={`level level-${l.cls}`}>{l.name}</span> {l.text}
               </li>
             ))}
           </ul>
@@ -150,7 +151,7 @@ const Open = () => {
             </div>
           </div>
           <p className="minis-note">
-            המספר במרכז: נקודות מחוץ לדונט. <span className="level">פרשנות</span> {CAVEAT}
+            המספר במרכז: נקודות מחוץ לדונט. <span className="level level-read">פרשנות</span> {CAVEAT}
           </p>
           <Link to="/tool?city=ashdod" className="btn btn-strong open-cta">
             לפתוח את הלוח על אשדוד

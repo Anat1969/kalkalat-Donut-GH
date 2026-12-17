@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sources, workTypes, works } from "@/data/works";
 import { cities } from "@/data/cities";
 import { equalAllocation } from "@/data/budget";
 import { analyze, totalGap } from "@/lib/insight";
@@ -42,5 +43,28 @@ describe("תרחיש תקציב", () => {
     const a = { transport: 10, health: 15, housing: 40, education: 25, green_infra: 10 };
     expect(decodeAlloc(encodeAlloc(a))).toEqual(a);
     expect(decodeAlloc("1-2-3")).toBeNull();
+  });
+});
+
+
+describe("יצירות", () => {
+  it("שלוש מכל סוג", () => {
+    for (const t of workTypes) expect(works.filter((w) => w.type === t.id).length).toBe(3);
+  });
+  it("אין עובדה בלי מקור, ואין מקור שלא קיים", () => {
+    for (const w of works) {
+      for (const b of w.blocks) {
+        if (b.level === "fact") expect(b.src, `${w.id}: ${b.t}`).toBeTruthy();
+        if (b.src) {
+          expect(sources[b.src], b.src).toBeTruthy();
+          expect(w.sources).toContain(b.src);
+        }
+      }
+      if (w.derivedFrom) expect(works.some((x) => x.id === w.derivedFrom)).toBe(true);
+      if (w.type === "paper") expect(w.certainty).toBeTruthy();
+    }
+  });
+  it("אין מספר חסר בטקסטים", () => {
+    expect(JSON.stringify(works)).not.toMatch(/undefined|NaN/);
   });
 });
