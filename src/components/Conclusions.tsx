@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import FocusRail from "@/components/FocusRail";
 import { bestLink, conclusionsFor, theory, type Item } from "@/data/conclusions";
 import { cityById } from "@/data/cities";
 import { allDimensions } from "@/data/dimensions";
@@ -6,10 +7,18 @@ import { levelNames, sources } from "@/data/works";
 import { analyze } from "@/lib/insight";
 
 /** תוכן המסקנות: משותף לדף ולחבילת ההדפסה */
-const Conclusions = ({ cityId = "ashdod" }: { cityId?: string }) => {
+interface Props {
+  cityId?: string;
+  /** מצב אינטראקטיבי: מסילת מיקוד והתאוריה מקופלת. בהדפסה הכול פתוח */
+  focus?: string;
+  onFocus?: (id: string) => void;
+}
+
+const Conclusions = ({ cityId = "ashdod", focus = "all", onFocus }: Props) => {
   const city = cityById(cityId)!;
   const r = analyze(city.values, city.nameHe, city.measured.map((m) => m.dim));
-  const sections = conclusionsFor(cityId);
+  const all = conclusionsFor(cityId);
+  const sections = focus === "all" ? all : all.filter((x) => x.id === focus);
   // המספור נקבע מראש לפי סדר ההופעה, כדי שהמספרים והרשימה בתחתית יתאימו
   const used: string[] = [];
   for (const i of [...theory, ...sections.flatMap((x) => [...x.concept, ...x.city])]) if (i.src && !used.includes(i.src)) used.push(i.src);
@@ -23,16 +32,17 @@ const Conclusions = ({ cityId = "ashdod" }: { cityId?: string }) => {
   );
   const body = (
     <>
-      <section className="theory">
-        <h2>
+      <details className="theory" open={!onFocus}>
+        <summary>
           <span>התאוריה שעל פיה נבנה הכלי</span>
-        </h2>
+          <em>{theory.length} נקודות</em>
+        </summary>
         <ol>
           {theory.map((i, k) => (
             <ItemView key={k} i={i} />
           ))}
         </ol>
-      </section>
+      </details>
       <div className="c-grid">
         <p className="c-col-head c-col-concept">הקונספט</p>
         <p className="c-col-head c-col-city">{city.nameHe}</p>
@@ -66,6 +76,14 @@ const Conclusions = ({ cityId = "ashdod" }: { cityId?: string }) => {
       <p className="sources-lead">
         {city.measured.length} מתוך {allDimensions.length} ממדים מדודים. כל משפט נושא רמת ידע: עובדה, פרשנות או השערה.
       </p>
+      {onFocus && (
+        <FocusRail
+          label="מה להציג"
+          value={focus}
+          onChange={onFocus}
+          options={[{ id: "all", label: "הכול" }, ...all.map((x) => ({ id: x.id, label: x.title }))]}
+        />
+      )}
       {body}
       <ol className="sources-list c-sources">
         {used.map((id) => (

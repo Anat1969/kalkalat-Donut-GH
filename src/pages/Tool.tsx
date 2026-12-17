@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Budget from "@/components/Budget";
+import FocusRail from "@/components/FocusRail";
 import DimList from "@/components/DimList";
 import Donut from "@/components/Donut";
 import TopBar from "@/components/TopBar";
@@ -10,10 +11,18 @@ import { allDimensions, ecologicalDimensions, socialDimensions } from "@/data/di
 import { analyze, caveatFor } from "@/lib/insight";
 import { applyBudget, bestAllocation, decodeAlloc, encodeAlloc, isEqual, rebalance } from "@/lib/scenario";
 
+const VIEWS = [
+  { id: "all", label: "הכול" },
+  { id: "social", label: "רצפה חברתית" },
+  { id: "eco", label: "תקרה אקולוגית" },
+  { id: "budget", label: "תקציב" },
+];
+
 const Tool = () => {
   const [params, setParams] = useSearchParams();
   const city = cityById(params.get("city")) ?? cities[0];
   const vs = cityById(params.get("vs"));
+  const view = VIEWS.some((v) => v.id === params.get("v")) ? (params.get("v") as string) : "all";
   const alloc = useMemo(() => decodeAlloc(params.get("b")) ?? equalAllocation(), [params]);
   const [overrides, setOverrides] = useState<Values>({});
   const [hovered, setHovered] = useState<string | null>(null);
@@ -79,13 +88,14 @@ const Tool = () => {
           <h1>
             <mark>{now.headline}</mark>
           </h1>
-          <p>
-            {now.explain}{" "}
-            <span className="muted">
+          <p>{now.explain}</p>
+          <details className="fold-mini">
+            <summary>על הנתונים</summary>
+            <p>
               <span className="level level-read">פרשנות</span> {caveat}
               {(budgetActive || edited) && " המסך מציג תרחיש, לא את נתוני העיר."}
-            </span>
-          </p>
+            </p>
+          </details>
         </div>
         <div className="strip-actions no-print">
           <label className="vs">
@@ -112,7 +122,7 @@ const Tool = () => {
         </div>
       </div>
 
-      <main className="board">
+      <main className="board" data-v={view}>
         <DimList
           title="רצפה חברתית"
           rule="צורך מולא מ-70 ומעלה. מתחת: חור בדונט."
@@ -125,6 +135,7 @@ const Tool = () => {
         />
 
         <div className="center">
+          <FocusRail label="מה להציג" options={VIEWS} value={view} onChange={(id) => update({ v: id === "all" ? null : id })} />
           <div className="donut-wrap">
             <Donut values={scenario} ghost={ghost} hovered={hovered} onHover={setHovered} title={`הדונט של ${city.nameHe}`} />
           </div>

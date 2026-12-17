@@ -70,7 +70,8 @@ const Open = () => {
             </li>
           </ol>
 
-          <h2>כל דף והתפקיד שלו</h2>
+          <details className="fold">
+            <summary>כל דף והתפקיד שלו</summary>
           <div className="page-cards">
             {pages.map((p) => (
               <Link key={p.name} to={p.to}>
@@ -81,8 +82,10 @@ const Open = () => {
               </Link>
             ))}
           </div>
+          </details>
 
-          <h2>מה ידוע, ועד כמה</h2>
+          <details className="fold">
+            <summary>מה ידוע, ועד כמה</summary>
           <ul className="levels">
             {levels.map((l) => (
               <li key={l.name}>
@@ -90,6 +93,7 @@ const Open = () => {
               </li>
             ))}
           </ul>
+          </details>
         </section>
 
         <aside className="open-cities">
