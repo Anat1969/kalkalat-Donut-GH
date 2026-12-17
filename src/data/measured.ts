@@ -3,17 +3,49 @@
  * רמת ידע: המספר שנמדד הוא עובדה. ההמרה לסולם 0 עד 100 של הדונט היא פרשנות, והכלל כתוב ליד כל ממד.
  * ממד שאין לו מדידה ברמת עיר נשאר הערכה, ולא מופיע כאן.
  */
-export const CBS = {
+export interface DataSource {
+  id: string;
+  title: string;
+  detail: string;
+  url: string;
+}
+
+export const CBS: DataSource = {
+  id: "cbs",
   title: 'הלמ"ס, מדדי איכות חיים, קיימות וחוסן לאומי 2024 (פרסום 1976)',
   detail: 'קובץ הנתונים לעיבוד, גיליון "מדדים בערים הגדולות", מעודכן ל-25.12.2025',
   url: "https://www.cbs.gov.il/he/publications/Pages/2025/indicators24.aspx",
 };
+
+const LA_URL = "https://www.cbs.gov.il/he/publications/Pages/2019/הרשויות-המקומיות-בישראל-קובצי-נתונים-לעיבוד-1999-2017.aspx";
+
+export const dataSources: DataSource[] = [
+  CBS,
+  { id: "la24", title: 'הלמ"ס, הרשויות המקומיות בישראל, קובץ נתונים לעיבוד 2024', detail: 'גיליון "נתונים פיזיים ונתוני אוכלוסייה"', url: LA_URL },
+  { id: "la21", title: 'הלמ"ס, הרשויות המקומיות בישראל, קובץ נתונים לעיבוד 2021', detail: "השנה האחרונה שבה מתפרסם מדד ג'יני לרשות. נתוני 2019", url: LA_URL },
+  {
+    id: "ashdod-climate",
+    title: "עיריית אשדוד, המאיץ להיערכות לשינויי האקלים ואנרגיה מקיימת: מסמך הערכת המצב (דצמבר 2021)",
+    detail: 'סעיף 1.3, "חישובי פליטות גזי חממה כולל מפעלי תעשייה", עמ\' 24. נתוני 2019',
+    url: "https://www.gov.il/files/Sviva/authorities/ashdod.pdf",
+  },
+  {
+    id: "mevaker",
+    title: "מבקר המדינה, פעולות ממשלת ישראל והיערכותה למשבר האקלים, תקציר (2021)",
+    detail: "היעד הלאומי: 7.7 טון שווה ערך פחמן דו-חמצני לנפש",
+    url: "https://library.mevaker.gov.il/sites/DigitalLibrary/Documents/2021/Climate/2021-Climate-101-Taktzir.docx",
+  },
+];
+
+export const sourceById = (id: string) => dataSources.find((s) => s.id === id)!;
 
 export interface Indicator {
   id: string;
   name: string;
   year: string;
   unit: string;
+  /** מזהה המקור ב-dataSources */
+  source: string;
   /** ערך לפי עיר. null: הלמ"ס לא מפרסמת ערך לעיר הזו */
   by: Record<string, number | null>;
 }
@@ -23,8 +55,10 @@ const ind = (id: string, name: string, year: string, unit: string, ashdod: numbe
   name,
   year,
   unit,
+  source: "cbs",
   by: { ashdod, "tel-aviv": telAviv, haifa, "beer-sheva": beerSheva },
 });
+const from = (source: string, i: Indicator): Indicator => ({ ...i, source });
 
 export const indicators: Indicator[] = [
   ind("health", "מעריכים את בריאותם כטובה או טובה מאוד, בני 20 ומעלה", "2024", "%", 72.0, 90.2, 80.4, 78.0),
@@ -41,17 +75,26 @@ export const indicators: Indicator[] = [
   ind("pm25", "חשיפה לחלקיקים PM2.5 ביחס לערך היעד (100 = ביעד)", "2024", "", 322.1, 338.0, 284.6, 312.8),
   ind("no2", "חשיפה לחנקן דו-חמצני NO2 ביחס לערך היעד (100 = ביעד)", "2024", "", 144.1, 175.2, 111.2, 103.2),
   ind("o3", "חשיפה לאוזון O3 בעונת השיא ביחס לערך היעד (100 = ביעד)", "2024", "", 169.0, 177.6, 169.1, 177.1),
+  from("la21", ind("gini", "מדד ג'יני לאי-שוויון בשכר השכירים (0 = שוויון מלא)", "2019", "", 0.414, 0.471, 0.474, 0.421)),
+  from("la24", ind("water", 'צריכת מים ביתית, מ"ק לנפש בשנה (הממוצע הארצי: 79.9)', "2024", "", 94.0, 98.4, 80.5, 96.4)),
+  from("la24", ind("built", "שטח בנוי מתוך שטח השיפוט", "קובץ 2024", "%", 43.3, 75.7, 59.6, 26.1)),
+  from("ashdod-climate", ind("ghg", "פליטות גזי חממה כולל מפעלי תעשייה, טון שווה ערך פחמן דו-חמצני לנפש (3,452,718 טון ל-225,939 תושבים)", "2019", "", 15.3, null, null, null)),
 ];
+
+/** הממוצע הארצי של צריכת מים ביתית לנפש, מאותו קובץ */
+const WATER_NATIONAL = 79.9;
+/** היעד הלאומי לפליטות גזי חממה לנפש */
+const GHG_TARGET = 7.7;
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const clamp = (x: number) => Math.max(0, Math.min(100, Math.round(x)));
 
 /**
- * סולם זיהום האוויר. times: פי כמה מערך היעד.
+ * סולם החריגה מיעד, לזיהום אוויר, לאקלים ולמים. times: פי כמה מערך היעד.
  * עד היעד הסולם יחסי, והיעד עצמו הוא התקרה (40). מעל היעד כל כפולה מוסיפה 20, כך שהסולם מתמלא בפי 4 מהיעד.
  * למה לא יחסי עד הסוף: כלל יחסי ממלא את הסולם כבר בפי 2.5, ואז מדידה אחת מאפילה על ממדים שכנים שהם הערכות בסולם מתון יותר.
  */
-export const airScale = (times: number) => (times <= 1 ? 40 * times : 40 + 20 * (times - 1));
+export const overScale = (times: number) => (times <= 1 ? 40 * times : 40 + 20 * (times - 1));
 
 export interface Rule {
   dim: string;
@@ -75,7 +118,21 @@ export const rules: Rule[] = [
     dim: "air",
     uses: ["pm25", "no2", "o3"],
     text: "ממוצע שלושת המזהמים. עמידה ביעד היא התקרה (40), וכל כפולה נוספת של היעד מוסיפה 20 נקודות",
-    calc: (xs) => airScale(mean(xs) / 100),
+    calc: (xs) => overScale(mean(xs) / 100),
+  },
+  { dim: "social_equity", uses: ["gini"], text: "100 פחות הג'יני באחוזים. נמדד בשכר השכירים בלבד, לא בכלל ההכנסות", calc: ([g]) => 100 - g * 100 },
+  {
+    dim: "freshwater",
+    uses: ["water"],
+    text: "אין ערך יעד רשמי, ולכן הממוצע הארצי הוא התקרה (40). כל כפולה נוספת מוסיפה 20. זו בחירה מקלה",
+    calc: ([w]) => overScale(w / WATER_NATIONAL),
+  },
+  { dim: "land", uses: ["built"], text: "האחוז עצמו", calc: ([a]) => a },
+  {
+    dim: "climate",
+    uses: ["ghg"],
+    text: "היעד הלאומי, 7.7 טון לנפש, הוא התקרה (40). כל כפולה נוספת של היעד מוסיפה 20 נקודות",
+    calc: ([t]) => overScale(t / GHG_TARGET),
   },
 ];
 
@@ -96,5 +153,21 @@ export const measuredFor = (cityId: string): Measured[] =>
     const full = parts as { indicator: Indicator; raw: number }[];
     return [{ dim: r.dim, value: clamp(r.calc(full.map((p) => p.raw))), rule: r.text, parts: full }];
   });
+
+/** ממדים שחיפשתי להם מדידה ברמת עיר ולא מצאתי, והסיבה */
+export const notFound: Record<string, string> = {
+  food: "סקר הביטחון התזונתי של הביטוח הלאומי מתפרסם לפי מחוז, לא לפי עיר.",
+  energy: "לא מצאתי נתון עירוני על חלקה של אנרגיה נקייה. במסמך האקלים של עיריית אשדוד יש נתון על מבני העירייה בלבד.",
+  ocean: "חמצון אוקיינוסים נמדד בים, לא ברמת עיר.",
+  chemical: 'מרשם הפליטות (מפל"ס) מדווח לפי מפעל, ולא מצאתי סיכום עירוני עם ערך יעד.',
+  nitrogen: "לא מצאתי מדידה של עומס חנקן ברמת עיר.",
+  biodiversity: 'מדד המגוון הביולוגי של הלמ"ס הוא ארצי בלבד.',
+  ozone: "שכבת האוזון נמדדת ברמה עולמית, לא ברמת עיר.",
+  climate: "לא מצאתי מצאי פליטות עירוני שאפשר להשוות.",
+  social_equity: "לא מצאתי מדד אי-שוויון ברמת עיר.",
+  freshwater: "לא מצאתי נתון על צריכת מים ברמת עיר.",
+  land: "לא מצאתי נתון על שימושי קרקע ברמת עיר.",
+  gender_equality: 'הלמ"ס לא מפרסמת את המדד לעיר הזו.',
+};
 
 export const formatRaw = (p: { indicator: Indicator; raw: number }) => `${p.raw}${p.indicator.unit === "%" ? "%" : ""}`;

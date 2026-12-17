@@ -35,8 +35,9 @@ const Tool = () => {
   const scenario = useMemo(() => (budgetActive ? applyBudget(base, alloc) : base), [base, alloc, budgetActive]);
   const edited = Object.keys(overrides).length > 0;
 
-  const now = useMemo(() => analyze(scenario, city.nameHe), [scenario, city]);
-  const before = useMemo(() => analyze(base, city.nameHe), [base, city]);
+  const measuredIds = useMemo(() => city.measured.map((m) => m.dim), [city]);
+  const now = useMemo(() => analyze(scenario, city.nameHe, measuredIds), [scenario, city, measuredIds]);
+  const before = useMemo(() => analyze(base, city.nameHe, measuredIds), [base, city, measuredIds]);
 
   const ghost = vs ? vs.values : budgetActive ? base : null;
   const ghostLabel = vs ? vs.nameHe : budgetActive ? "לפני התרחיש" : null;
@@ -50,8 +51,7 @@ const Tool = () => {
       .slice(0, 5);
   }, [vs, scenario]);
 
-  const top = now.shortfalls[0] && (!now.overshoots[0] || now.shortfalls[0].gap >= now.overshoots[0].gap) ? now.shortfalls[0] : now.overshoots[0];
-  const topNote = top ? (city.measured.some((m) => m.dim === top.id) ? " הכותרת נשענת על מדידה." : " הכותרת נשענת על הערכה.") : "";
+  const topNote = measuredIds.length > 0 ? " הכותרת נבחרת מתוך הממדים המדודים." : "";
   const caveat = caveatFor(city.measured.length, allDimensions.length) + topNote;
 
   const setValue = (id: string, value: number) => setOverrides((o) => ({ ...o, [id]: value }));

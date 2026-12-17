@@ -33,7 +33,11 @@ export function totalGap(values: Values): number {
   return Math.round(s + e);
 }
 
-export function analyze(values: Values, cityName: string): Insight {
+/**
+ * headlineFrom: מזהי הממדים המדודים. כשיש כאלה, הכותרת נבחרת רק מתוכם,
+ * כדי שהמשפט הראשי של העיר לא יישען על הערכה בלי מקור. הספירות והמספר במרכז כוללים את כל הממדים.
+ */
+export function analyze(values: Values, cityName: string, headlineFrom: string[] = []): Insight {
   const socialScore = mean(socialDimensions.map((d) => values[d.id] ?? 0));
   const ecoScore = mean(ecologicalDimensions.map((d) => values[d.id] ?? 0));
 
@@ -46,8 +50,11 @@ export function analyze(values: Values, cityName: string): Insight {
     .filter((x) => x.gap > 0)
     .sort((a, b) => b.gap - a.gap);
 
-  const deepest = shortfalls[0];
-  const highest = overshoots[0];
+  const sourced = (x: { id: string }) => headlineFrom.length === 0 || headlineFrom.includes(x.id);
+  const anySourced = [...shortfalls, ...overshoots].some(sourced);
+  const pick = (xs: typeof shortfalls) => (anySourced ? xs.filter(sourced)[0] : xs[0]);
+  const deepest = pick(shortfalls);
+  const highest = pick(overshoots);
   let headline: string;
   if (!deepest && !highest) headline = `${cityName} בתוך הדונט: מספיק, בלי חריגה`;
   else if (deepest && (!highest || deepest.gap >= highest.gap)) headline = `${cityName}: ${deepest.nameHe}, החור העמוק בדונט`;
@@ -58,8 +65,8 @@ export function analyze(values: Values, cityName: string): Insight {
   return { socialScore, ecoScore, shortfalls, overshoots, totalGap: totalGap(values), headline, explain };
 }
 
-export const CAVEAT = 'בערים בישראל חלק מהממדים מדודים (הלמ"ס, 2024) והשאר הערכות. הסולם 0 עד 100 הוא פרשנות.';
+export const CAVEAT = 'בערים בישראל רוב הממדים מדודים והשאר הערכות, ובאמסטרדם הכול הערכה. הסולם 0 עד 100 הוא פרשנות.';
 
 /** הערת הנתונים של עיר אחת: כמה מדוד וכמה הערכה */
 export const caveatFor = (measuredCount: number, total: number): string =>
-  measuredCount > 0 ? `${measuredCount} מתוך ${total} ממדים מדודים (הלמ"ס, 2024), השאר הערכות.` : "כל הממדים בעיר הזו הם הערכות, לא מדידה.";
+  measuredCount > 0 ? `${measuredCount} מתוך ${total} ממדים מדודים, השאר הערכות.` : "כל הממדים בעיר הזו הם הערכות, לא מדידה.";

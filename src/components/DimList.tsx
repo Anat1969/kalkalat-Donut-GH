@@ -31,8 +31,8 @@ const DimList = ({ title, rule, dimensions, values, measured, hovered, onHover, 
           const gap = social ? shortfallOf(v) : overshootOf(v);
           const m = measured.find((x) => x.dim === d.id);
           const tip = m
-            ? `${d.about}\nמדוד, הלמ"ס: ${m.parts.map((p) => `${p.indicator.name} (${p.indicator.year}): ${formatRaw(p)}`).join("; ")}\nהמרה לסולם: ${m.rule}`
-            : `${d.about}\nהערכה, אין מדידה ברמת עיר`;
+            ? `${d.about}\nמדוד: ${m.parts.map((p) => `${p.indicator.name} (${p.indicator.year}): ${formatRaw(p)}`).join("; ")}\nהמרה לסולם: ${m.rule}`
+            : `${d.about}\nהערכה. חיפשתי מדידה ברמת עיר ולא מצאתי`;
           return (
             <li
               key={d.id}

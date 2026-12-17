@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sources, workTypes, works } from "@/data/works";
 import { cities } from "@/data/cities";
-import { airScale, indicators, rules } from "@/data/measured";
+import { overScale as airScale, indicators, rules } from "@/data/measured";
 import { equalAllocation } from "@/data/budget";
 import { analyze, totalGap } from "@/lib/insight";
 import { applyBudget, bestAllocation, decodeAlloc, encodeAlloc, rebalance } from "@/lib/scenario";
@@ -9,23 +9,27 @@ import { applyBudget, bestAllocation, decodeAlloc, encodeAlloc, rebalance } from
 const ashdod = cities.find((c) => c.id === "ashdod")!;
 
 describe("תובנה", () => {
-  it("מזהה את הפער העמוק של אשדוד", () => {
-    const r = analyze(ashdod.values, ashdod.nameHe);
-    expect(r.headline).toBe("אשדוד: שוויון חברתי, החור העמוק בדונט");
-    expect(r.overshoots[0].id).toBe("air");
-    expect(r.totalGap).toBe(226);
+  it("הכותרת של אשדוד נבחרת מתוך הממדים המדודים", () => {
+    const ids = ashdod.measured.map((m) => m.dim);
+    const r = analyze(ashdod.values, ashdod.nameHe, ids);
+    expect(r.headline).toBe("אשדוד: זיהום אוויר פורץ את התקרה");
+    expect(ids).toContain("air");
+    expect(r.totalGap).toBe(190);
     expect(r.shortfalls.length).toBe(7);
     expect(r.overshoots.length).toBe(8);
-    expect(r.socialScore).toBe(65);
-    expect(r.ecoScore).toBe(51);
+    expect(r.socialScore).toBe(67);
+    expect(r.ecoScore).toBe(50);
+  });
+  it("בלי ממדים מדודים הכותרת נבחרת מכל הממדים", () => {
+    expect(analyze(ashdod.values, ashdod.nameHe).headline).toBe("אשדוד: אנרגיה, החור העמוק בדונט");
   });
 });
 
 describe("נתונים מדודים", () => {
   it("אשדוד: עשרה ממדים מדודים, והמדידה גוברת על ההערכה", () => {
-    expect(ashdod.measured.length).toBe(10);
+    expect(ashdod.measured.length).toBe(14);
     const byDim = Object.fromEntries(ashdod.measured.map((m) => [m.dim, m.value]));
-    expect(byDim).toEqual({ health: 72, education: 54, income: 59, peace: 53, political_voice: 64, gender_equality: 76, housing: 72, networks: 85, water: 100, air: 62 });
+    expect(byDim).toEqual({ health: 72, education: 54, income: 59, peace: 53, political_voice: 64, gender_equality: 76, housing: 72, networks: 85, water: 100, air: 62, social_equity: 59, freshwater: 44, land: 43, climate: 60 });
     for (const m of ashdod.measured) expect(ashdod.values[m.dim]).toBe(m.value);
     expect(ashdod.values.energy).toBe(ashdod.estimates.energy);
   });

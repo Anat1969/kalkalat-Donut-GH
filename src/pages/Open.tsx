@@ -26,7 +26,7 @@ const Open = () => {
     () =>
       cities
         .map((city) => {
-          const r = analyze(city.values, city.nameHe);
+          const r = analyze(city.values, city.nameHe, city.measured.map((m) => m.dim));
           return { city, r, saved: r.totalGap - bestAllocation(city.values).gap };
         })
         .sort((a, b) => a.r.totalGap - b.r.totalGap),

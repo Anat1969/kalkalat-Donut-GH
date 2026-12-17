@@ -398,3 +398,13 @@ g.is-active .donut-hit { fill: rgba(34, 34, 32, 0.05); }
   .src-row > :nth-child(2), .src-row > :nth-child(3) { grid-column: 1 / -1; }
   .src-row > :nth-child(5), .src-head { display: none; }
 }
+
+.sources-list { list-style: decimal; padding-inline-start: 20px; font-size: 13px; color: var(--ink-2); margin-top: 4px; max-width: 100ch; }
+.sources-list a { text-decoration: underline; }
+.src-part sup { font-size: 10px; color: var(--ink-3); margin-inline-start: 3px; }
+.src-row-est { grid-template-columns: 130px minmax(0, 1fr) 60px; }
+@media (max-width: 1080px) {
+  .src-row-est { grid-template-columns: 1fr 48px; }
+  .src-row-est > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .src-row-est > :nth-child(3) { grid-column: 2; grid-row: 1; text-align: end; display: block; }
+}
